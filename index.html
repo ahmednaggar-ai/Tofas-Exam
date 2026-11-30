@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>امتحان توفاس تدريبي | مستر حسام النجار</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-in">
+      <div class="brand">
+        <span class="mark">HN</span>
+        <div>
+          <div class="brand-name" data-i18n="brandAr">مستر حسام النجار</div>
+          <div class="brand-sub" dir="ltr">Mr Hossam Elnaggar</div>
+        </div>
+      </div>
+      <span class="top-tag" data-i18n="barBadge">امتحان توفاس تدريبي</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <!-- البداية -->
+    <section id="screen-start">
+      <div class="intro">
+        <p class="kicker" data-i18n="badge">TOFAS — امتحان تدريبي</p>
+        <h1 id="heroTitle">امتحان توفاس تدريبي <span class="en">JavaScript</span></h1>
+        <p class="lead" data-i18n="heroSub">أسئلة على فصول كيريو من 1 لـ 17. حل وشوف مستواك قبل الامتحان الحقيقي.</p>
+
+        <div class="facts">
+          <div><b>20</b><span data-i18n="stat1">سؤال</span></div>
+          <div><b>40</b><span data-i18n="stat2">دقيقة</span></div>
+          <div><b>3</b><span data-i18n="stat3">مستويات</span></div>
+        </div>
+      </div>
+
+      <div class="box">
+        <h2 id="rulesTitle">تعليمات الامتحان</h2>
+        <ol class="rules" id="rulesList"></ol>
+      </div>
+
+      <div class="box">
+        <label class="lbl" for="studentName" data-i18n="nameLabel">اسم الطالب</label>
+        <input type="text" id="studentName" placeholder="اكتب اسمك" autocomplete="name">
+
+        <span class="lbl" data-i18n="sysLabel">نظام الدراسة</span>
+        <div class="sys">
+          <label class="sys-opt">
+            <input type="radio" name="system" value="ar" checked>
+            <span><span data-i18n="sysArT">عربي</span><small data-i18n="sysArS">المدارس العامة</small></span>
+          </label>
+          <label class="sys-opt">
+            <input type="radio" name="system" value="en">
+            <span><span data-i18n="sysEnT">English</span><small data-i18n="sysEnS">Language Schools</small></span>
+          </label>
+        </div>
+        <p class="note" data-i18n="sysNote"></p>
+
+        <button class="btn btn-main" id="startBtn" type="button" data-i18n="startBtn">ابدأ الامتحان</button>
+      </div>
+    </section>
+
+    <!-- الامتحان -->
+    <section id="screen-exam" class="hidden">
+      <div class="status">
+        <div class="timer" id="timer"><span id="timerText">40:00</span></div>
+        <div class="prog">
+          <div class="prog-row">
+            <span><span data-i18n="qWord">سؤال</span> <b id="qNow">1</b> <span data-i18n="ofWord">من</span> <b id="qTotal">20</b></span>
+            <span><span data-i18n="progressWord">اتحل:</span> <b id="pctText">0%</b></span>
+          </div>
+          <div class="bar"><i id="barFill"></i></div>
+        </div>
+      </div>
+
+      <div class="box qbox">
+        <div class="meta">
+          <span id="chipTopic"></span>
+          <span class="lvl" id="chipLevel"></span>
+        </div>
+        <p class="qtext" id="qText"></p>
+        <pre class="code hidden" id="qCode"></pre>
+        <div class="options" id="optionsBox"></div>
+        <div class="nav">
+          <button class="btn btn-line" id="prevBtn" type="button" data-i18n="prevBtn">السابق</button>
+          <button class="btn btn-main" id="nextBtn" type="button" data-i18n="nextBtn">التالي</button>
+        </div>
+      </div>
+
+      <div class="box">
+        <h3 data-i18n="gridTitle">الأسئلة</h3>
+        <p class="note" data-i18n="gridDesc"></p>
+        <div class="qgrid" id="qGrid"></div>
+        <div class="finish">
+          <button class="btn btn-red" id="finishBtn" type="button" data-i18n="finishBtn">تسليم الامتحان</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- النتيجة -->
+    <section id="screen-result" class="hidden">
+      <div class="box result">
+        <p class="who" id="resWho"></p>
+        <div class="score"><span id="resScore">0</span><small> / <span id="resTotal">20</span></small></div>
+        <div class="pct" id="resPct">0%</div>
+        <p class="verdict" id="resVerdict"></p>
+        <div class="res-meta">
+          <span><span data-i18n="timeUsed">الوقت:</span> <b id="resTime">-</b></span>
+          <span><span data-i18n="rightCount">صح:</span> <b id="resRight">-</b></span>
+          <span><span data-i18n="wrongCount">غلط:</span> <b id="resWrong">-</b></span>
+        </div>
+        <button class="btn btn-main" id="retryBtn" type="button" data-i18n="retryBtn">إعادة الامتحان</button>
+      </div>
+
+      <h2 class="rev-title" data-i18n="reviewTitle">مراجعة الإجابات</h2>
+      <p class="note" data-i18n="reviewSub"></p>
+      <div id="reviewBox"></div>
+    </section>
+
+  </main>
+
+  <footer class="foot" data-i18n-footer></footer>
+
+  <div class="overlay hidden" id="confirmModal">
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <h3 id="confirmTitle" data-i18n="modalTitle">تسليم الامتحان</h3>
+      <p id="confirmText"></p>
+      <div class="dialog-btns">
+        <button class="btn btn-line" id="cancelFinish" type="button" data-i18n="cancelBtn">لأ، كمّل</button>
+        <button class="btn btn-red" id="confirmFinish" type="button" data-i18n="confirmBtn">أيوه، سلّم</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="questions.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
