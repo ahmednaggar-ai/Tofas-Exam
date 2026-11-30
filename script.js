@@ -5,6 +5,7 @@ var UI = {
   ar: {
     title: "امتحان توفاس تدريبي | مستر حسام النجار",
     brandAr: "مستر حسام النجار",
+    brandSub: "Mr Hossam Elnaggar",
     badge: "TOFAS — امتحان تدريبي",
     heroTitle: "امتحان توفاس تدريبي <span class=\"en\">JavaScript</span>",
     heroSub: "أسئلة على فصول كيريو من 1 لـ 17. حل وشوف مستواك قبل الامتحان الحقيقي.",
@@ -16,7 +17,7 @@ var UI = {
       "الامتحان <b>20 سؤال</b> اختيار من متعدد، كل سؤال ليه 4 اختيارات وإجابة واحدة بس صح.",
       "الوقت <b>40 دقيقة</b>، والعداد بيبان فوق. لو الوقت خلص الامتحان بيتسلّم لوحده.",
       "الأسئلة على <b>فصول كيريو 1-17</b>: المتغيرات، الشروط، التكرار، الدوال، أنواع البيانات، والمصفوفات.",
-      "تقدر ترجع لأي سؤال وتغيّر إجابتك قبل التسليم، أو تنط لأي سؤال من الأرقام اللي تحت.",
+      "<b>لازم تجاوب على السؤال</b> عشان تقدر تروح للي بعده. وتقدر ترجع لأي سؤال حليته وتغيّر إجابتك قبل التسليم.",
       "بعد التسليم هتشوف <b>درجتك</b> ومراجعة لكل سؤال فيها الإجابة الصح وشرحها."
     ],
     nameLabel: "اسم الطالب",
@@ -35,7 +36,7 @@ var UI = {
     prevBtn: "السابق",
     nextBtn: "التالي",
     gridTitle: "الأسئلة",
-    gridDesc: "اللي جاوبته بيتلوّن. دوس على أي رقم وروح للسؤال.",
+    gridDesc: "اللي جاوبته بيتلوّن. تقدر ترجع لأي سؤال حليته، والباقي بيتفتح لما تجاوب اللي قبله.",
     finishBtn: "تسليم الامتحان",
     timeUsed: "الوقت:",
     rightCount: "صح:",
@@ -69,6 +70,7 @@ var UI = {
   en: {
     title: "TOFAS Practice Exam | Mr Hossam Elnaggar",
     brandAr: "Mr Hossam Elnaggar",
+    brandSub: "مستر حسام النجار",
     badge: "TOFAS — Practice Exam",
     heroTitle: "TOFAS Practice Exam <span class=\"en\">JavaScript</span>",
     heroSub: "Questions on QUREO chapters 1 to 17. Check your level before the real exam.",
@@ -80,7 +82,7 @@ var UI = {
       "The exam has <b>20 multiple-choice questions</b>. Each one has 4 options and only one is correct.",
       "You have <b>40 minutes</b>. The timer is shown at the top, and the exam is submitted automatically when time runs out.",
       "Topics: <b>QUREO chapters 1-17</b> — variables, conditions, loops, functions, data types and arrays.",
-      "You can go back and change any answer before submitting, or jump to a question using the numbers below.",
+      "<b>You must answer each question</b> before moving to the next one. You can go back and change any answer before submitting.",
       "After submitting you will see <b>your score</b> and a review of every question with the correct answer."
     ],
     nameLabel: "Student name",
@@ -99,7 +101,7 @@ var UI = {
     prevBtn: "Previous",
     nextBtn: "Next",
     gridTitle: "Questions",
-    gridDesc: "Answered questions are highlighted. Tap a number to go to it.",
+    gridDesc: "Answered questions are highlighted. You can go back to any of them; the rest unlock as you answer.",
     finishBtn: "Submit the Exam",
     timeUsed: "Time:",
     rightCount: "Correct:",
@@ -282,13 +284,29 @@ function renderQuestion() {
   });
 
   $("prevBtn").disabled = state.current === 0;
-  $("nextBtn").disabled = state.current === TOTAL - 1;
+  // مايقدرش يروح للسؤال اللي بعده غير لما يجاوب الحالي
+  // وفي آخر سؤال الزرار بيبقى "تسليم الامتحان"
+  var last = state.current === TOTAL - 1;
+  var next = $("nextBtn");
+  next.textContent = last ? t.finishBtn : t.nextBtn;
+  next.className = "btn " + (last ? "btn-red" : "btn-main");
+  next.disabled = state.answers[state.current] === null;
 
+  var reach = reachable();
   var nums = $("qGrid").children;
   for (var i = 0; i < nums.length; i++) {
     nums[i].classList.toggle("answered", state.answers[i] !== null);
     nums[i].classList.toggle("current", i === state.current);
+    nums[i].disabled = i > reach;
   }
+}
+
+// آخر سؤال مسموح يوصله = أول سؤال لسه ماتحلّش
+function reachable() {
+  for (var i = 0; i < TOTAL; i++) {
+    if (state.answers[i] === null) return i;
+  }
+  return TOTAL - 1;
 }
 
 function buildGrid() {
@@ -302,6 +320,7 @@ function buildGrid() {
       b.textContent = idx + 1;
       b.setAttribute("aria-label", UI[LANG].goToQ + (idx + 1));
       b.addEventListener("click", function () {
+        if (idx > reachable()) return;
         state.current = idx;
         renderQuestion();
         window.scrollTo(0, 0);
@@ -315,7 +334,13 @@ $("prevBtn").addEventListener("click", function () {
   if (state.current > 0) { state.current--; renderQuestion(); }
 });
 $("nextBtn").addEventListener("click", function () {
-  if (state.current < TOTAL - 1) { state.current++; renderQuestion(); }
+  if (state.answers[state.current] === null) return;
+  if (state.current === TOTAL - 1) {
+    finishExam(false);
+    return;
+  }
+  state.current++;
+  renderQuestion();
 });
 
 /* التسليم */
